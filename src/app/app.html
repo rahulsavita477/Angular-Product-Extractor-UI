@@ -1,0 +1,87 @@
+<div class="page">
+	<header class="hero">
+		<h1>Product Detail Extractor</h1>
+		<p>Choose a source — Flipkart URL, Amazon URL, or product images — and get structured product JSON.</p>
+	</header>
+
+	<section class="card">
+		<div class="tabs">
+			<button type="button" class="tab" [class.active]="mode() === 'flipkart'" [disabled]="loading()" (click)="setMode('flipkart')">Flipkart URL</button>
+			<button type="button" class="tab" [class.active]="mode() === 'amazon'" [disabled]="loading()" (click)="setMode('amazon')">Amazon URL</button>
+			<button type="button" class="tab" [class.active]="mode() === 'image'" [disabled]="loading()" (click)="setMode('image')">Image extraction</button>
+		</div>
+
+		@switch (mode()) {
+			@case ('flipkart') {
+				<label class="refine-row">
+					<input type="checkbox" [(ngModel)]="refine" />
+					<span>Refine with AI (unified format). Uncheck for raw crawler data.</span>
+				</label>
+				<div class="url-row">
+					<input type="url" [(ngModel)]="flipkartUrl" placeholder="https://www.flipkart.com/..." />
+				</div>
+			}
+			@case ('amazon') {
+				<label class="refine-row">
+					<input type="checkbox" [(ngModel)]="refine" />
+					<span>Refine with AI (unified format). Uncheck for raw crawler data.</span>
+				</label>
+				<div class="url-row">
+					<input type="url" [(ngModel)]="amazonUrl" placeholder="https://www.amazon.in/..." />
+				</div>
+			}
+			@case ('image') {
+				<div class="dropzone" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+					<input #fileInput type="file" accept="image/*" multiple hidden (change)="onFilesSelected($event)" />
+					<p class="dz-title">Drag &amp; drop images here</p>
+					<p class="dz-sub">or</p>
+					<button type="button" class="btn" (click)="fileInput.click()">Choose images</button>
+				</div>
+
+				@if (hasFiles()) {
+					<div class="previews">
+						@for (item of picked(); track item.url; let i = $index) {
+						<div class="thumb">
+							<img [src]="item.url" [alt]="item.file.name" />
+							<button type="button" class="remove" (click)="removeAt(i)" title="Remove">×</button>
+							<span class="thumb-name">{{ item.file.name }}</span>
+						</div>
+						}
+					</div>
+				}
+			}
+		}
+
+		<div class="actions">
+			<button type="button" class="btn primary" [disabled]="!canSubmit()" (click)="submit()">
+				{{ loading() ? 'Working…' : 'Get product JSON' }}
+			</button>
+			<button type="button" class="btn ghost" [disabled]="loading()" (click)="clearAll()">Clear</button>
+		</div>
+	</section>
+
+	@if (loading()) {
+		<section class="card status">
+			<div class="spinner"></div>
+			<span>Fetching product details…</span>
+		</section>
+	}
+
+	@if (error()) {
+		<section class="card error">
+			<strong>Error:</strong> {{ error() }}
+		</section>
+	}
+
+	@if (result()) {
+		<section class="card result">
+			<div class="block">
+				<div class="json-head">
+					<h3>Response JSON</h3>
+					<button type="button" class="btn ghost small" (click)="copyJson()">Copy</button>
+				</div>
+				<pre class="json">{{ rawJson() }}</pre>
+			</div>
+		</section>
+	}
+</div>
